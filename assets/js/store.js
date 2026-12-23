@@ -20,7 +20,7 @@ const listeners = new Set();
 export const onChange = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
 const emit = (what) => listeners.forEach((fn) => { try { fn(what); } catch (e) { console.error(e); } });
 
-const empty = () => ({ problems: {}, topics: {}, mistakes: [], activity: [], prefs: {} });
+const empty = () => ({ problems: {}, topics: {}, mistakes: [], activity: [], prefs: {}, study: {} });
 let user = null;           // { id, email } when signed in
 let state = empty();
 let syncStatus = 'local';  // local | syncing | synced | offline | error
@@ -68,7 +68,7 @@ async function flush() {
       else if (op.kind === 'delete') res = await sb.from(op.table).delete().eq('id', op.id);
       if (res.error) {
         // Check constraint / bad data: drop it so the queue never gets stuck.
-        if (res.error.code && /^(23|22|42)/.test(res.error.code)) { console.warn('Dropped bad change', res.error); q.shift(); setQueue(q); continue; }
+        if (res.error.code && /^(23|22|42|PGRST2)/.test(res.error.code)) { console.warn('Dropped bad change', res.error); q.shift(); setQueue(q); continue; }
         throw res.error;
       }
       q.shift(); setQueue(q);
@@ -82,6 +82,7 @@ window.addEventListener('online', () => flush());
 setInterval(() => { if (getQueue().length) flush(); }, 30000);
 
 // ---------- rows for the database ----------
+const EXTRA_COLS = ['best_seconds', 'recall_due', 'recall_interval', 'recall_reps'];
 const PROBLEM_COLS = ['status', 'topic_num', 'difficulty', 'first_solved_at', 'last_solved_at', 'solve_count', 'stuck_on', 'resolve_done', 'trick', 'notes', 'code'];
 function problemRow(num) {
   const p = state.problems[num] || {};
@@ -100,7 +101,32 @@ export function updateProblem(num, patch) {
   state.problems[num] = { ...(state.problems[num] || { status: 'todo', solve_count: 0, resolve_done: 0 }), ...patch, updated_at: nowIso() };
   saveLocal(); emit('problems');
   if (user) enqueue({ kind: 'upsert', table: 'problem_progress', key: `p${num}`, conflict: 'user_id,problem_num', row: problemRow(num) });
+  if (user && EXTRA_COLS.some((c) => c in patch)) {
+    const p = state.problems[num]; const row = { user_id: user.id, problem_num: num };
+    for (const c of EXTRA_COLS) if (p[c] !== undefined) row[c] = p[c];
+    enqueue({ kind: 'upsert', table: 'problem_progress', key: `px${num}`, conflict: 'user_id,problem_num', row });
+  }
 }
+// Quiz score per topic (extra columns, sent on their own).
+export function addQuizResult(n, right) {
+  n = Number(n);
+  const t = state.topics[n] || {};
+  state.topics[n] = { ...t, quiz_right: (t.quiz_right || 0) + (right ? 1 : 0), quiz_wrong: (t.quiz_wrong || 0) + (right ? 0 : 1), updated_at: nowIso() };
+  saveLocal(); emit('topics');
+  if (user) {
+    enqueue({ kind: 'upsert', table: 'topic_progress', key: `t${n}`, conflict: 'user_id,topic_num', row: topicRow(n) });
+    enqueue({ kind: 'upsert', table: 'topic_progress', key: `tq${n}`, conflict: 'user_id,topic_num', row: { user_id: user.id, topic_num: n, quiz_right: state.topics[n].quiz_right, quiz_wrong: state.topics[n].quiz_wrong } });
+  }
+}
+// Minutes studied per day (focus timer).
+export function addStudyMinutes(mins) {
+  const d = today();
+  state.study = state.study || {};
+  state.study[d] = Math.min(1440, (state.study[d] || 0) + mins);
+  saveLocal(); emit('study');
+  if (user) enqueue({ kind: 'upsert', table: 'study_log', key: `s${d}`, conflict: 'user_id,day', row: { user_id: user.id, day: d, minutes: state.study[d] } });
+}
+export const studyMinutes = (d = today()) => (state.study || {})[d] || 0;
 export function updateTopic(n, patch) {
   n = Number(n);
   state.topics[n] = { ...(state.topics[n] || {}), ...patch, updated_at: nowIso() };
@@ -198,6 +224,7 @@ export function importJSON(text) {
   if (!d || typeof d !== 'object' || typeof d.problems !== 'object') throw new Error('This is not a DSAe backup file.');
   for (const [num, p] of Object.entries(d.problems)) if (/^\d+$/.test(num) && p && typeof p === 'object') updateProblem(num, p);
   for (const [n, t] of Object.entries(d.topics || {})) if (/^\d+$/.test(n) && t && typeof t === 'object') updateTopic(n, t);
+  for (const [day, mins] of Object.entries(d.study || {})) if (/^\d{4}-\d{2}-\d{2}$/.test(day) && Number.isFinite(mins) && mins > (state.study?.[day] || 0)) { state.study = state.study || {}; state.study[day] = Math.min(1440, mins); if (user) enqueue({ kind: 'upsert', table: 'study_log', key: `s${day}`, conflict: 'user_id,day', row: { user_id: user.id, day, minutes: state.study[day] } }); }
   for (const m of (d.mistakes || []).slice(0, 2000)) if (m && typeof m === 'object' && !state.mistakes.some((x) => x.id === m.id)) addMistake(m);
   const have = new Set(state.activity.map((a) => a.id));
   for (const a of (d.activity || []).slice(-5000)) if (a && a.id && !have.has(a.id) && a.action) { state.activity.push(a); if (user) enqueue({ kind: 'insert', table: 'activity', row: { id: a.id, action: a.action, problem_num: a.problem_num ?? null, topic_num: a.topic_num ?? null, at: a.at, user_id: user.id } }); }
@@ -216,12 +243,15 @@ async function pullCloud() {
   ]);
   const err = pp.error || tp.error || mi.error || ac.error;
   if (err) throw err;
+  const st = await sb.from('study_log').select('day,minutes').limit(1000);
   const fresh = empty();
   fresh.prefs = loadLocal(user.id).prefs || {};
   for (const r of pp.data) fresh.problems[r.problem_num] = r;
   for (const r of tp.data) fresh.topics[r.topic_num] = r;
   fresh.mistakes = mi.data;
   fresh.activity = ac.data;
+  fresh.study = {};
+  if (!st.error) for (const r of st.data) fresh.study[r.day] = r.minutes;
   return fresh;
 }
 

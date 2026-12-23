@@ -124,3 +124,18 @@ No framework and no build step for the site itself: plain HTML, CSS and JavaScri
 - Problems link to [LeetCode](https://leetcode.com). Problem videos are by [NeetCode](https://neetcode.io) on YouTube (video ids from NeetCode's public site data); topic videos link to takeUforward (Striver), Abdul Bari and others on YouTube.
 - Python in the browser: [Pyodide](https://pyodide.org) (MPL-2.0).
 - Accounts and database: [Supabase](https://supabase.com).
+
+---
+
+## New: tools that other DSA sites don't have (added 24 Dec 2026)
+
+- **🎬 See it move (menu: "See it")**: 26 step-by-step animations (array walk, hashing, prefix sums, two pointers, both sliding windows, stack, monotonic stack, queue, recursion call tree, sorting, binary search, linked list reverse, fast and slow pointers, tree DFS/BFS, BST, heap, backtracking, trie, grid BFS, topological sort, union-find, Dijkstra, 1D DP, 2D DP, intervals, XOR, Big O growth). Each one has Play / Pause / Step back / Step forward / Speed, highlights the Python line that is running, explains every step in plain words, and lets you type your own input. They also appear on each topic page under "See it move". Keyboard: ← → to step, Space to play.
+- **Today's queue** (Today page): the site picks today's problems for you from your re-solves, the current topic, the recap box and the review set, sized to your stage's daily target.
+- **🧠 Recall deck** (`#/recall`): spaced-repetition flashcards of your own "the trick was…" notes. Each solved problem comes back the next day, then after 3 days, a week and longer, just before you would forget it.
+- **🎯 Pattern quiz** (`#/quiz`): 10 quick questions ("which topic does this problem belong to?", "these clue words mean…?") from the topics you have reached, with the "How to spot and start" line after each answer.
+- **⏱ Interview mode** (each problem page): a countdown (15/30/45 min) plus the 7 "how to start" steps to tick while you say them out loud. Your best time is saved.
+- **Focus timer** (Today page): 25/45/60-minute sessions that count your study minutes against the 45 to 60 minute goal. A small clock shows in the header while it runs.
+- **Weak spots** (Report page): the topics where you needed help, made mistakes or missed quiz questions, with which earlier topic to revisit first.
+- **Tired-day button and Sunday review** (Today page): one old Easy problem for the 10-minute minimum, and on Sundays two review problems from two stages back.
+
+The database for these is in [`supabase/migrations/003_recall_timer_study.sql`](supabase/migrations/003_recall_timer_study.sql). Until it has been run, these tools still work and save in your browser; only the new fields wait to reach the database.

@@ -4,6 +4,8 @@
 import { esc, inline, render, setData } from './md.js';
 import * as S from './store.js';
 import { mountEditor } from './editor.js';
+import { VIZ, vizForTopic, mountViz } from './viz.js';
+import * as X from './extras.js';
 
 const app = document.getElementById('app');
 let D = null; // all content from data/dsa.json
@@ -174,7 +176,7 @@ const problemList = (nums, opts) => (nums && nums.length ? `<ul class="plist">${
 function shell(html, active) {
   const u = S.getUser(); const sync = S.getSync();
   const dot = u ? (sync.status === 'synced' ? 'ok' : sync.status === 'syncing' ? 'busy' : 'warn') : 'off';
-  const nav = [['#/', 'Today'], ['#/roadmap', 'Roadmap'], ['#/problems', 'Problems'], ['#/guides', 'Guides'], ['#/practice', 'Practice'], ['#/journal', 'Journal'], ['#/report', 'Report']];
+  const nav = [['#/', 'Today'], ['#/roadmap', 'Roadmap'], ['#/problems', 'Problems'], ['#/visualize', 'See it'], ['#/guides', 'Guides'], ['#/practice', 'Practice'], ['#/journal', 'Journal'], ['#/report', 'Report']];
   document.getElementById('nav').innerHTML = nav.map(([h, l]) => `<a href="${h}" class="${active === h ? 'on' : ''}">${l}</a>`).join('') +
     `<a href="#/account" class="acct ${active === '#/account' ? 'on' : ''}" title="${u ? esc(u.email) + ' · ' + sync.status : 'Not signed in: progress is saved in this browser'}"><span class="dot ${dot}"></span>${u ? 'Account' : 'Sign in'}</a>`;
   app.innerHTML = html;
@@ -204,6 +206,8 @@ function pageHome() {
       </div>
     </section>
     ${warn}
+    ${X.queueCard()}
+    ${X.extraHomeCards()}
     <div class="grid2">
       <section class="card paper">
         <h2>Continue: Topic ${t.n}</h2>
@@ -235,7 +239,8 @@ function pageHome() {
         </ol>
         <p class="muted small">Tired day? Do the <b>10-minute minimum</b>: re-solve one old Easy problem. It still counts. <a href="#/guide/daily-leetcode-routine">Full routine</a></p>
       </section>
-    </div>`, '#/');
+    </div>
+    ${X.focusCard()}`, '#/');
 }
 
 function pageRoadmap() {
@@ -287,7 +292,7 @@ function pageTopic(n, sub) {
     </header>
     ${bar(pr.done, pr.total, 'Topic progress')}<p class="muted small">${pr.done} of ${pr.total} problems done · Daily target for this stage: ${inline(s.dailyTarget)}</p>
     <nav class="toc" aria-label="On this page">
-      ${recap ? '<a href="#/topic/' + t.n + '/recap">Recap</a>' : ''}<a href="#/topic/${t.n}/idea">The idea</a><a href="#/topic/${t.n}/learn">Learn</a>
+      ${recap ? '<a href="#/topic/' + t.n + '/recap">Recap</a>' : ''}<a href="#/topic/${t.n}/idea">The idea</a>${vizForTopic(t.n).length ? `<a href="#/topic/${t.n}/see">See it move</a>` : ''}<a href="#/topic/${t.n}/learn">Learn</a>
       ${t.chunks.length ? `<a href="#/topic/${t.n}/chunks">Small steps</a>` : ''}<a href="#/topic/${t.n}/solve">Solve</a>
       ${t.lists.core?.length || t.lists.optional?.length ? `<a href="#/topic/${t.n}/more">More</a>` : ''}<a href="#/topic/${t.n}/hints">Hints</a><a href="#/topic/${t.n}/done">Done when</a>
       ${reviewHtml ? `<a href="#/topic/${t.n}/review">Review</a>` : ''}<a href="#/topic/${t.n}/notes">My notes</a>
@@ -308,6 +313,10 @@ function pageTopic(n, sub) {
       <div class="note"><b>How to spot and start:</b> ${inline(f.spot)} <a class="small" href="#/guide/how-to-read-and-start-any-problem">How to start any problem →</a></div>
       ${(f.extra || []).map((x) => `<p>${inline(x)}</p>`).join('')}
     </section>
+
+    ${vizForTopic(t.n).length ? `<section class="tsec" id="sec-see"><h2>🎬 See it move <span class="muted">press Play, or step through it yourself</span></h2>
+      ${vizForTopic(t.n).length > 1 ? `<div class="viz-pick">${vizForTopic(t.n).map((v, k) => `<button type="button" class="mini ${k === 0 ? 'on' : ''}" data-viz-pick="${v.id}">${esc(v.title.split(':')[0])}</button>`).join('')}</div>` : ''}
+      <div id="viz-here"></div><p class="muted small">Change the input to test your own examples. Keyboard: ← → to step, Space to play. All animations: <a href="#/visualize">See it move</a>.</p></section>` : ''}
 
     <section class="tsec" id="sec-learn"><h2>Learn</h2>
       <p>${inline(f.learnFrom)}</p>
@@ -360,6 +369,11 @@ function pageTopic(n, sub) {
 
     <div class="pager">${prev ? `<a href="#/topic/${prev.n}">← ${prev.n}. ${esc(prev.title)}</a>` : '<span></span>'}${next ? `<a href="#/topic/${next.n}">${next.n}. ${esc(next.title)} →</a>` : ''}</div>
   `, '#/roadmap');
+  const vz = vizForTopic(t.n);
+  if (vz.length) {
+    mountViz(document.getElementById('viz-here'), vz[0].id);
+    app.querySelectorAll('[data-viz-pick]').forEach((b) => b.addEventListener('click', () => { app.querySelectorAll('[data-viz-pick]').forEach((x) => x.classList.toggle('on', x === b)); mountViz(document.getElementById('viz-here'), b.dataset.vizPick); }));
+  }
   // fix the guide-link text inside the inline() call above
   if (sub) { const el = document.getElementById('sec-' + sub); if (el) { el.scrollIntoView({ block: 'start' }); if (sub === 'chunks') el.querySelectorAll('details').forEach((d) => { d.open = true; }); } }
   else window.scrollTo(0, 0);
@@ -386,6 +400,7 @@ function pageProblem(n) {
       ${st === 'stuck' ? `<span class="resolves">${res.map((r) => `<span class="rs ${r.done ? 'done' : r.date <= today() ? 'due' : ''}">Day ${r.day}<small>${r.date}</small></span>`).join('')}</span><button class="btn ok" data-act="resolved" data-num="${n}">I re-solved it</button><button class="btn ghost" data-act="reset" data-num="${n}">Undo</button>` : ''}
     </div>
 
+    ${X.interviewBox(n, p.diff)}
     <div class="grid2 top">
       <div>
         <section class="tsec"><h2>Watch</h2>
@@ -407,6 +422,7 @@ function pageProblem(n) {
         <details class="tsec"><summary><b>Got it wrong? Add to the mistake journal</b></summary>${mistakeForm(n)}</details>
       </div>
     </div>`, '#/problems');
+  X.mountInterview(app, n, p.diff, p.topic);
   mountEditor(document.getElementById('ed'), { code: sp.code || starter, title: `#${p.num} ${p.name}`, onSave: (code) => { if (code !== (S.getState().problems[n]?.code ?? starter)) S.updateProblem(n, { code: code.slice(0, 50000) }); } });
   window.scrollTo(0, 0);
 }
@@ -548,6 +564,7 @@ function pageReport() {
       <div class="sticky green tilt-l"><b>${topicsDone}/48</b><span>topics done</span></div>
       <div class="sticky blue tilt-r"><b>${Object.values(st.problems).filter((p) => p.status === 'stuck' && p.resolve_done < 3).length}</b><span>on stuck list</span></div>
     </div>
+    ${X.weakSpots()}
     <section class="card paper"><h2>Last 12 weeks</h2><div class="heat">${cells.join('')}</div><p class="muted small">Each square is one day. Darker = more problems.</p></section>
     <div class="grid2">
       <section class="card paper"><h2>By difficulty</h2>${c.byDiff.map((x) => `<p>${DIFF[x.d]}: <b>${x.done}</b> / ${x.total}</p>${bar(x.done, x.total, DIFF[x.d])}`).join('')}
@@ -602,6 +619,19 @@ async function pageAccount(sub) {
   }
 }
 
+function pageVisualize(id) {
+  if (id && VIZ[id]) {
+    const v = VIZ[id];
+    shell(`<p class="crumbs"><a href="#/visualize">See it move</a> › ${esc(v.title)}</p><div id="viz-here"></div>
+      <p class="muted small">Used in: ${v.topics.map((n) => `<a href="#/topic/${n}">topic ${n}: ${esc(topicBy(n)?.title || '')}</a>`).join(' · ')}</p>`, '#/visualize');
+    mountViz(document.getElementById('viz-here'), id); window.scrollTo(0, 0); return;
+  }
+  const all = Object.values(VIZ).sort((a, b) => a.topics[0] - b.topics[0]);
+  shell(`<h1 class="page-title">See it move <span class="muted">${all.length} step-by-step animations</span></h1>
+    <p class="lead">Watch each pattern run one step at a time, with the Python line that is running and a plain-words explanation. Pause, step back, change the input, and predict the next step before you press it. That is how it sticks.</p>
+    <div class="viz-gallery">${all.map((v) => `<a class="viz-card" href="#/visualize/${v.id}"><span class="muted small">Topic ${v.topics.join(', ')}</span><b>${esc(v.title.split(':')[0])}</b><span class="small">${esc(v.title.split(':').slice(1).join(':').trim() || v.title)}</span></a>`).join('')}</div>`, '#/visualize');
+}
+
 function notFound() { shell('<h1 class="page-title">Page not found</h1><p><a href="#/">Back to today</a></p>', ''); }
 
 // ---------------- router ----------------
@@ -622,6 +652,9 @@ function route(force = false) {
     case 'guides': return pageGuides();
     case 'guide': return pageGuide(p1, p2 && p2.replace(/^h-/, ''));
     case 'practice': return pagePractice();
+    case 'visualize': return pageVisualize(p1);
+    case 'recall': return X.pageRecall((h, a) => shell(h, a));
+    case 'quiz': return X.pageQuiz((h, a) => shell(h, a));
     case 'journal': return pageJournal();
     case 'report': return pageReport();
     case 'account': return pageAccount(p1);
@@ -630,7 +663,7 @@ function route(force = false) {
 }
 const rerender = () => {
   // keep scroll position and don't rebuild pages with editors (would lose typing)
-  if (/^#\/(problem|practice)\//.test(location.hash + '/')) return;
+  if (/^#\/(problem|practice|recall|quiz|visualize)\//.test(location.hash + '/')) return;
   const y = window.scrollY; const active = document.activeElement?.dataset?.act;
   if (['topic-notes', 'trick', 'pnotes'].includes(active)) return;
   route(true); window.scrollTo(0, y);
@@ -641,6 +674,8 @@ app.addEventListener('click', (e) => {
   const play = e.target.closest('.video-play'); if (play) { playVideo(play.closest('.video')); return; }
   const copy = e.target.closest('[data-copy]'); if (copy) { navigator.clipboard?.writeText(copy.parentElement.querySelector('code').textContent); toast('Copied'); return; }
   const tryb = e.target.closest('[data-try]'); if (tryb) { sessionStorage.setItem('dsae:try', tryb.parentElement.querySelector('code').textContent); location.hash = '#/practice'; return; }
+  const xb = e.target.closest('[data-xact=focus],[data-xact=focus-stop]');
+  if (xb) { if (xb.dataset.xact === 'focus') X.startFocus(Number(xb.dataset.min)); else X.stopFocus(); route(true); return; }
   const b = e.target.closest('[data-act]'); if (!b || b.tagName === 'INPUT' || b.tagName === 'TEXTAREA') return;
   const n = Number(b.dataset.num); const topic = b.dataset.topic ? Number(b.dataset.topic) : null;
   const meta = { topic, diff: prob(n)?.diff };
@@ -735,8 +770,9 @@ async function start() {
     return;
   }
   setData(D);
+  X.initExtras(D, { currentTopic, topicProgress, problemRow, toast, rerouteSoon: () => route(true) });
   window.addEventListener('hashchange', () => route());
-  S.onChange((what) => { if (what === 'all' || what === 'sync') rerender(); });
+  S.onChange((what) => { if (what === 'all' || (what === 'sync' && location.hash.startsWith('#/account'))) rerender(); });
   await S.initAuth();
   if (/[?&]code=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
   route(true);
