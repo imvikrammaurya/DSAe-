@@ -1,0 +1,10 @@
+{
+  "name": "dsae",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DSAe: a simple DSA study diary website (static, no framework).",
+  "scripts": {
+    "build": "node scripts/build-data.mjs",
+    "start": "python3 -m http.server 8000"
+  }
+}
