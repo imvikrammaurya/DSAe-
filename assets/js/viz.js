@@ -612,6 +612,217 @@ def('big-o', {
   },
 });
 
+// ---------- round 3: the last 8 topics ----------
+def('digits', {
+  title: 'Basic maths: take a number apart with % and //', topics: [3], input: '4096', inputLabel: 'A whole number (up to 9 digits)',
+  code: ['rev = 0', 'while n > 0:', '    digit = n % 10      # last digit', '    n = n // 10         # remove it', '    rev = rev * 10 + digit', 'return rev'],
+  frames(s) {
+    const n0 = Math.abs(Number(String(s).trim())); if (!Number.isInteger(n0) || n0 > 999999999) throw new Error('Type one whole number with up to 9 digits.');
+    let n = n0; let rev = 0; const F = []; const peeled = [];
+    const D = (marks = {}) => [arr('n', 'n (digits left)', String(n).split(''), { marks }), arr('r', 'digits taken off', peeled.slice())];
+    F.push({ line: 0, caption: `n = ${n0}. % 10 gives the LAST digit, // 10 throws the last digit away. Repeat until nothing is left.`, arrays: D(), kv: [{ label: 'variables', entries: [['n', n], ['rev', rev]] }] });
+    if (n === 0) { F.push({ line: 5, caption: '0 has no digits to take off. Answer 0.', arrays: D(), kv: [{ label: 'variables', entries: [['rev', 0]] }], done: true }); return F; }
+    while (n > 0) {
+      const d = n % 10; const len = String(n).length;
+      F.push({ line: 2, caption: `${n} % 10 = ${d}: the last digit.`, arrays: D({ [len - 1]: 'cur' }), kv: [{ label: 'variables', entries: [['n', n], ['digit', d], ['rev', rev]], hi: 'digit' }] });
+      n = Math.floor(n / 10); peeled.push(d); rev = rev * 10 + d;
+      F.push({ line: 4, caption: `${n * 10 + d} // 10 = ${n}. rev = old rev × 10 + ${d} = ${rev}: the digit goes on the END of rev.`, arrays: [arr('n', 'n (digits left)', n ? String(n).split('') : []), arr('r', 'digits taken off', peeled.slice(), { marks: { [peeled.length - 1]: 'ok' } })], kv: [{ label: 'variables', entries: [['n', n], ['digit', d], ['rev', rev]], hi: 'rev' }] });
+    }
+    F.push({ line: 5, caption: `Reversed: ${rev}. ${rev === n0 ? `Same as ${n0}, so it is a palindrome number!` : ''} Each loop removes one digit, so it takes O(number of digits) = O(log n) steps.`, arrays: [arr('r', 'digits taken off', peeled.slice())], kv: [{ label: 'variables', entries: [['rev', rev]], hi: 'rev' }], done: true });
+    return F;
+  },
+});
+
+def('anagram', {
+  title: 'Strings: are two words anagrams? Count the letters', topics: [5, 6], input: 'listen | silent', inputLabel: 'Word 1 | word 2', text: true, raw: true,
+  code: ['if len(s) != len(t): return False', 'count = {}', 'for ch in s: count[ch] = count.get(ch, 0) + 1', 'for ch in t:', '    count[ch] = count.get(ch, 0) - 1', '    if count[ch] < 0: return False', 'return True'],
+  frames(inp) {
+    const [a, b] = String(inp).split('|').map((x) => (x || '').trim().toLowerCase());
+    if (!/^[a-z]{1,12}$/.test(a || '') || !/^[a-z]{1,12}$/.test(b || '')) throw new Error('Type two words of up to 12 letters, like listen | silent.');
+    const s = a.split(''); const t = b.split(''); const F = []; const count = {};
+    const K = (hi) => [{ label: 'count (dict)', entries: Object.entries(count).map(([k, v]) => [k, v]), hi }];
+    F.push({ line: 0, caption: 'Anagrams use exactly the same letters, the same number of times. Order does not matter, so we COUNT instead of comparing positions.', arrays: [arr('s', 'word 1', s), arr('t', 'word 2', t)], kv: K() });
+    if (s.length !== t.length) { F.push({ line: 0, caption: `Lengths differ (${s.length} vs ${t.length}): cannot be anagrams.`, arrays: [arr('s', 'word 1', s), arr('t', 'word 2', t)], kv: K(), done: true }); return F; }
+    s.forEach((ch, i) => { count[ch] = (count[ch] || 0) + 1; F.push({ line: 2, caption: `Word 1: count '${ch}' → ${count[ch]}.`, arrays: [arr('s', 'word 1', s, { ptrs: { i }, marks: { [i]: 'cur' } }), arr('t', 'word 2', t)], kv: K(ch) }); });
+    for (let i = 0; i < t.length; i++) {
+      const ch = t[i]; count[ch] = (count[ch] || 0) - 1; const bad = count[ch] < 0;
+      F.push({ line: bad ? 5 : 4, caption: bad ? `Word 2 needs one more '${ch}' than word 1 has (count went below 0): NOT anagrams.` : `Word 2 uses one '${ch}': count '${ch}' → ${count[ch]}.`, arrays: [arr('s', 'word 1', s), arr('t', 'word 2', t, { ptrs: { i }, marks: { [i]: bad ? 'bad' : 'ok' } })], kv: K(ch) });
+      if (bad) { F[F.length - 1].done = true; return F; }
+    }
+    F.push({ line: 6, caption: 'Every count is back to 0: same letters, same amounts. ANAGRAMS! O(n) time instead of sorting (O(n log n)).', arrays: [arr('s', 'word 1', s), arr('t', 'word 2', t)], kv: K(), done: true });
+    return F;
+  },
+});
+
+def('spiral-matrix', {
+  title: '2D arrays: walk a matrix in a spiral', topics: [8], input: '3 4', inputLabel: 'Rows and columns (up to 6 each)',
+  code: ['top, bottom, left, right = 0, rows - 1, 0, cols - 1', 'while top <= bottom and left <= right:', '    go right along top row;    top += 1', '    go down the right column;  right -= 1', '    go left along bottom row;  bottom -= 1', '    go up the left column;     left += 1'],
+  frames(s) {
+    const [R0, C0] = nums(s, 2); const R = Math.max(1, Math.min(6, R0 || 3)); const C = Math.max(1, Math.min(6, C0 || 4));
+    const g = [...Array(R)].map((_, r) => [...Array(C)].map((_, c) => String(r * C + c + 1)));
+    let top = 0; let bottom = R - 1; let left = 0; let right = C - 1; const seen = {}; const out = []; const F = [];
+    const G = (cur) => ({ rows: g.map((x) => x.slice()), marks: { ...Object.fromEntries(Object.keys(seen).map((k) => [k, 'i5'])), ...(cur ? { [cur]: 'cur' } : {}) } });
+    const visit = (r, c, line, dir) => { seen[`${r},${c}`] = 1; out.push(g[r][c]); F.push({ line, caption: `Going ${dir}: take ${g[r][c]} at row ${r}, column ${c}.`, grid: G(`${r},${c}`), kv: [{ label: 'walls', entries: [['top', top], ['bottom', bottom], ['left', left], ['right', right]] }], out: [`order: ${out.join(', ')}`] }); };
+    F.push({ line: 0, caption: 'Four walls: top, bottom, left, right. Walk along the outside, and after each side move that wall one step inwards.', grid: G(), kv: [{ label: 'walls', entries: [['top', top], ['bottom', bottom], ['left', left], ['right', right]] }] });
+    while (top <= bottom && left <= right) {
+      for (let c = left; c <= right; c++) visit(top, c, 2, 'right'); top++;
+      for (let r = top; r <= bottom; r++) visit(r, right, 3, 'down'); right--;
+      if (top <= bottom) { for (let c = right; c >= left; c--) visit(bottom, c, 4, 'left'); bottom--; }
+      if (left <= right) { for (let r = bottom; r >= top; r--) visit(r, left, 5, 'up'); left++; }
+    }
+    F.push({ line: 1, caption: `The walls crossed, so every cell is taken exactly once: O(rows × cols). Order: ${out.join(', ')}.`, grid: G(), out: [`order: ${out.join(', ')}`], done: true });
+    return F;
+  },
+});
+
+def('max-path-sum', {
+  title: 'Hard trees: maximum path sum (return one thing, record another)', topics: [24, 22], input: '-10, 9, 20, null, null, 15, 7', inputLabel: 'Tree level by level',
+  code: ['best = -inf', 'def gain(node):', '    if not node: return 0', '    left = max(gain(node.left), 0)    # drop negative branches', '    right = max(gain(node.right), 0)', '    best = max(best, node.val + left + right)   # path bends here', '    return node.val + max(left, right)          # only ONE side goes up'],
+  frames(s) {
+    const { root, kids, byId } = treeFromLevel(treeLevel(s)); const pos = layoutBinary(root, kids);
+    const gainOf = {}; let best = -Infinity; let bestId = null; const F = [];
+    const T = (marks) => ({ nodes: Object.values(byId).map((n) => ({ id: n.id, label: `${n.v}${gainOf[n.id] != null ? ` ↑${gainOf[n.id]}` : ''}`, x: pos[n.id].x, y: pos[n.id].y })), edges: Object.entries(kids).flatMap(([p, c]) => [c.l, c.r].filter(Boolean).map((k) => [p, k])), marks });
+    F.push({ line: 0, caption: 'Each node does TWO jobs: it RETURNS the best one-sided path going up to its parent, and it RECORDS the best path that bends through itself (left + node + right).', tree: T({}), kv: [{ label: 'variables', entries: [['best', '-∞']] }] });
+    const go = (id) => {
+      if (!id) return 0;
+      const l = Math.max(go(kids[id]?.l), 0); const r = Math.max(go(kids[id]?.r), 0); const v = byId[id].v;
+      const through = v + l + r; const better = through > best; if (better) { best = through; bestId = id; }
+      gainOf[id] = v + Math.max(l, r);
+      F.push({ line: better ? 5 : 6, caption: `Node ${v}: left gives ${l}, right gives ${r} (negative branches count as 0). Path bending here = ${v} + ${l} + ${r} = ${through}${better ? ', a new best!' : '.'} It returns ${v} + max(${l}, ${r}) = ${gainOf[id]} to its parent (↑).`, tree: T({ [id]: better ? 'ok' : 'cur' }), kv: [{ label: 'variables', entries: [['best', best]], hi: better ? 'best' : null }] });
+      return gainOf[id];
+    };
+    go(root);
+    F.push({ line: 5, caption: `Answer: ${best}, the path that bends at node ${byId[bestId].v}. Every node is visited once: O(n). The same "return one, record another" idea solves Diameter of Binary Tree.`, tree: T({ [bestId]: 'ok' }), kv: [{ label: 'variables', entries: [['best', best]], hi: 'best' }], done: true });
+    return F;
+  },
+});
+
+def('segment-tree', {
+  title: 'Segment tree: sums of ranges, even when values change', topics: [45], input: '2, 1, 5, 3, 4, 6 | 1 4', inputLabel: 'Numbers | query from to',
+  code: ['def build(node, l, r):', '    if l == r: tree[node] = a[l]; return', '    build(left child, l, mid); build(right child, mid+1, r)', '    tree[node] = tree[left] + tree[right]', 'def query(node, l, r, i, j):', '    if j < l or r < i: return 0          # no overlap', '    if i <= l and r <= j: return tree[node]  # fully inside', '    return query(left...) + query(right...)'],
+  frames(s) {
+    const [L, Rq] = String(s).split('|'); const a = nums(L, 8); let [qi, qj] = Rq ? nums(Rq, 2) : [1, 3];
+    qi = Math.max(0, Math.min(qi, a.length - 1)); qj = Math.max(qi, Math.min(qj ?? qi, a.length - 1));
+    const kids = {}; const info = {}; const F = []; const shown = new Set();
+    const build = (id, l, r) => { info[id] = { l, r, sum: null }; kids[id] = []; if (l === r) { info[id].sum = a[l]; return; } const m = (l + r) >> 1; kids[id] = [`${id}L`, `${id}R`]; build(`${id}L`, l, m); build(`${id}R`, m + 1, r); };
+    build('s', 0, a.length - 1); const pos = layoutTree('s', kids);
+    const T = (marks) => ({ nodes: [...shown].map((id) => ({ id, label: `[${info[id].l}..${info[id].r}]${info[id].sum != null ? ' = ' + info[id].sum : ''}`, x: pos[id].x, y: pos[id].y })), edges: [...shown].flatMap((id) => kids[id].filter((k) => shown.has(k)).map((k) => [id, k])), marks });
+    const post = (id) => { kids[id].forEach(post); shown.add(id); if (kids[id].length) info[id].sum = info[kids[id][0]].sum + info[kids[id][1]].sum; F.push({ line: kids[id].length ? 3 : 1, caption: kids[id].length ? `Node [${info[id].l}..${info[id].r}] = its two children added: ${info[kids[id][0]].sum} + ${info[kids[id][1]].sum} = ${info[id].sum}.` : `Leaf [${info[id].l}] holds a[${info[id].l}] = ${info[id].sum}.`, tree: T({ [id]: 'ok' }), arrays: [arr('a', 'a', a, { marks: { [info[id].l]: kids[id].length ? '' : 'cur' }, band: [info[id].l, info[id].r] })] }); };
+    F.push({ line: 0, caption: 'Each node stores the sum of one range of the array. Leaves are single numbers; every parent = left child + right child. Built bottom-up.', tree: T({}), arrays: [arr('a', 'a', a)] });
+    post('s');
+    const used = []; const skipped = [];
+    const q = (id) => { const { l, r } = info[id]; if (qj < l || r < qi) { skipped.push(id); return 0; } if (qi <= l && r <= qj) { used.push(id); return info[id].sum; } return kids[id].reduce((acc, k) => acc + q(k), 0); };
+    const total = q('s');
+    F.push({ line: 4, caption: `Query: sum of a[${qi}..${qj}]. Start at the top and only go down where the ranges partly overlap.`, tree: T({}), arrays: [arr('a', 'a', a, { band: [qi, qj] })] });
+    F.push({ line: 6, caption: `Green nodes are fully inside the query, so we take their stored sums without going deeper: ${used.map((id) => info[id].sum).join(' + ')} = ${total}. Red nodes don't overlap, so they are skipped.`, tree: T({ ...Object.fromEntries(skipped.map((x) => [x, 'bad'])), ...Object.fromEntries(used.map((x) => [x, 'ok'])) }), arrays: [arr('a', 'a', a, { band: [qi, qj] })], out: [`sum = ${total}`] });
+    F.push({ line: 7, caption: `Only about 2 nodes per level are used, so a query is O(log n). Changing one value updates one path from leaf to root: also O(log n). A prefix sum can't handle changes that fast.`, tree: T(Object.fromEntries(used.map((x) => [x, 'ok']))), arrays: [arr('a', 'a', a, { band: [qi, qj] })], out: [`sum = ${total}`], done: true });
+    return F;
+  },
+});
+
+def('kmp-lps', {
+  title: 'KMP: the "longest prefix that is also a suffix" table', topics: [46], input: 'aabaaab', inputLabel: 'Pattern (letters)', text: true,
+  code: ['lps = [0] * len(p); length = 0; i = 1', 'while i < len(p):', '    if p[i] == p[length]:', '        length += 1; lps[i] = length; i += 1', '    elif length > 0:', '        length = lps[length - 1]   # fall back, don\'t restart', '    else: lps[i] = 0; i += 1'],
+  frames(inp) {
+    const p = word(inp, 12).toLowerCase().split(''); const lps = p.map(() => 0); const F = []; let len = 0; let i = 1;
+    F.push({ line: 0, caption: 'lps[i] = length of the longest start of the pattern that also ends at position i. When a match fails, KMP uses this to jump back smartly instead of starting over.', arrays: [arr('p', 'pattern', p, { ptrs: { i: Math.min(1, p.length - 1), len: 0 } }), arr('l', 'lps', lps.slice(), { marks: { 0: 'ok' } })] });
+    while (i < p.length) {
+      if (p[i] === p[len]) { len++; lps[i] = len; F.push({ line: 3, caption: `p[${i}] '${p[i]}' = p[${len - 1}] '${p[len - 1]}': the matching start grows to ${len}. lps[${i}] = ${len}.`, arrays: [arr('p', 'pattern', p, { ptrs: { i, len: len - 1 }, marks: { [i]: 'ok', [len - 1]: 'ok' }, band: [0, len - 1] }), arr('l', 'lps', lps.slice(), { marks: { [i]: 'ok' } })] }); i++; }
+      else if (len > 0) { const old = len; len = lps[len - 1]; F.push({ line: 5, caption: `p[${i}] '${p[i]}' ≠ p[${old}] '${p[old]}'. Don't start from 0: fall back to lps[${old - 1}] = ${len} (we already know that much still matches).`, arrays: [arr('p', 'pattern', p, { ptrs: { i, len }, marks: { [i]: 'bad', [old]: 'bad' } }), arr('l', 'lps', lps.slice(), { marks: { [old - 1]: 'cur' } })] }); }
+      else { lps[i] = 0; F.push({ line: 6, caption: `p[${i}] '${p[i]}' ≠ p[0] '${p[0]}' and nothing to fall back to: lps[${i}] = 0.`, arrays: [arr('p', 'pattern', p, { ptrs: { i, len: 0 }, marks: { [i]: 'bad' } }), arr('l', 'lps', lps.slice(), { marks: { [i]: 'cur' } })] }); i++; }
+    }
+    F.push({ line: 1, caption: `lps = [${lps.join(', ')}]. With this table, searching a text never moves backwards in the text: O(n + m) instead of O(n × m).`, arrays: [arr('p', 'pattern', p), arr('l', 'lps', lps)], done: true });
+    return F;
+  },
+});
+
+const G_BR = { nodes: [['0', 0, 1], ['1', 1.5, 0], ['2', 1.5, 2], ['3', 3, 1], ['4', 4.5, 0], ['5', 4.5, 2]], edges: [['0', '1'], ['1', '2'], ['2', '0'], ['1', '3'], ['3', '4'], ['4', '5'], ['5', '3']] };
+def('bridges', {
+  title: 'Bridges: roads whose loss cuts the network in two', topics: [47], input: null,
+  code: ['def dfs(u, parent):', '    disc[u] = low[u] = timer; timer += 1', '    for v in graph[u]:', '        if v == parent: continue', '        if v visited: low[u] = min(low[u], disc[v])   # back edge', '        else: dfs(v, u); low[u] = min(low[u], low[v])', '            if low[v] > disc[u]: (u, v) is a BRIDGE'],
+  frames() {
+    const { nodes, edges } = G_BR; const adj = {}; edges.forEach(([a, b]) => { (adj[a] ||= []).push(b); (adj[b] ||= []).push(a); });
+    const disc = {}; const low = {}; let timer = 0; const F = []; const em = {}; const bridges = [];
+    const T = (marks) => ({ nodes: nodes.map(([id, x, y]) => ({ id, label: disc[id] != null ? `${id} (${disc[id]}/${low[id]})` : id, x, y })), edges: edges.map(([a, b]) => [a, b]), marks, emarks: { ...em } });
+    F.push({ line: 0, caption: 'Each node gets two numbers (disc/low): WHEN DFS first reached it, and the EARLIEST node it can climb back to without using the edge it came in on.', tree: T({}) });
+    const dfs = (u, parent) => {
+      disc[u] = low[u] = timer++;
+      F.push({ line: 1, caption: `Reach ${u} at time ${disc[u]}. low starts the same.`, tree: T({ [u]: 'cur' }) });
+      for (const v of adj[u]) {
+        if (v === parent) continue;
+        if (disc[v] != null) { if (disc[v] < low[u]) { low[u] = disc[v]; em[`${u}-${v}`] = 'done'; em[`${v}-${u}`] = 'done'; F.push({ line: 4, caption: `${u} has a back edge to ${v}, which was reached earlier (time ${disc[v]}): low[${u}] = ${low[u]}. A loop exists here.`, tree: T({ [u]: 'cur', [v]: 'ok' }) }); } continue; }
+        dfs(v, u); low[u] = Math.min(low[u], low[v]);
+        if (low[v] > disc[u]) { bridges.push(`${u}-${v}`); em[`${u}-${v}`] = 'bad'; em[`${v}-${u}`] = 'bad'; F.push({ line: 6, caption: `low[${v}] = ${low[v]} > disc[${u}] = ${disc[u]}: nothing below ${v} can reach ${u} or earlier another way. Edge ${u}-${v} is a BRIDGE.`, tree: T({ [u]: 'cur', [v]: 'bad' }) }); }
+        else F.push({ line: 5, caption: `Back at ${u}: low[${v}] = ${low[v]}, so ${v} can reach back another way. low[${u}] = ${low[u]}. Edge ${u}-${v} is NOT a bridge.`, tree: T({ [u]: 'cur' }) });
+      }
+    };
+    dfs('0', null);
+    F.push({ line: 6, caption: `Bridges: ${bridges.join(', ')}. Edges inside a loop (dashed) are safe: there is always another way round. One DFS: O(V + E).`, tree: T({}), out: [`bridges: ${bridges.join(', ')}`], done: true });
+    return F;
+  },
+});
+
+def('tree-dp', {
+  title: 'Tree DP: House Robber III (rob it or skip it)', topics: [48, 40], input: '3, 4, 5, 1, 3, null, 1', inputLabel: 'Tree level by level',
+  code: ['def best(node):   # returns (rob this node, skip this node)', '    if not node: return (0, 0)', '    L, R = best(node.left), best(node.right)', '    rob = node.val + L[1] + R[1]        # children must be skipped', '    skip = max(L) + max(R)              # children free to choose', '    return (rob, skip)'],
+  frames(s) {
+    const { root, kids, byId } = treeFromLevel(treeLevel(s)); const pos = layoutBinary(root, kids); const res = {}; const F = [];
+    const T = (marks) => ({ nodes: Object.values(byId).map((n) => ({ id: n.id, label: `${n.v}${res[n.id] ? ` (${res[n.id][0]},${res[n.id][1]})` : ''}`, x: pos[n.id].x, y: pos[n.id].y })), edges: Object.entries(kids).flatMap(([p, c]) => [c.l, c.r].filter(Boolean).map((k) => [p, k])), marks });
+    F.push({ line: 0, caption: 'A thief cannot rob a house AND its direct child. Each node returns a PAIR to its parent: (best if I rob this house, best if I skip it). Children first, so this is a post-order DFS.', tree: T({}) });
+    const go = (id) => {
+      if (!id) return [0, 0];
+      const L = go(kids[id]?.l); const R = go(kids[id]?.r); const v = byId[id].v;
+      const rob = v + L[1] + R[1]; const skip = Math.max(...L) + Math.max(...R); res[id] = [rob, skip];
+      F.push({ line: 5, caption: `House ${v}: rob it = ${v} + children skipped (${L[1]} + ${R[1]}) = ${rob}. Skip it = best of each child (${Math.max(...L)} + ${Math.max(...R)}) = ${skip}. Pair (${rob}, ${skip}) goes up.`, tree: T({ [id]: 'ok', ...(kids[id]?.l ? { [kids[id].l]: 'done' } : {}), ...(kids[id]?.r ? { [kids[id].r]: 'done' } : {}) }) });
+      return res[id];
+    };
+    const [r0, s0] = go(root);
+    F.push({ line: 5, caption: `Answer: max(${r0}, ${s0}) = ${Math.max(r0, s0)}. Each node is solved once from its children's pairs: O(n). The same "state per node" idea powers bitmask DP, where the state is a number whose bits say which items are used.`, tree: T({ [root]: 'ok' }), out: [`answer = ${Math.max(r0, s0)}`], done: true });
+    return F;
+  },
+});
+
+// ---------- "Before you press Play" notes ----------
+// What each animation explains, what to watch, and what to notice.
+export const INTROS = {
+  'best-so-far': { what: 'How ONE walk through a list can find the best buy-and-sell profit, by remembering the cheapest price seen so far.', watch: ['The purple box: the cheapest day so far (low). It only moves when a cheaper price appears.', 'The sticky note: best only changes when selling today beats it.'], notice: 'We never look back at old days, so it is O(n). Many array problems are "keep the best so far while you walk once".' },
+  'two-sum-hash': { what: 'How a dict turns a slow double loop into one fast loop.', watch: ['For each number, the step asks: is target - x already in the dict?', 'The dict on the sticky note fills up as we go.'], notice: 'Looking up a dict is instant (O(1)). Whenever you see "pair that adds up to", think dict.' },
+  'prefix-sum': { what: 'How a running total lets you get the sum of ANY range with one subtraction.', watch: ['The prefix row grows like a bank balance.', 'At the end: the green and red cells in the prefix row are subtracted.'], notice: 'sum(i..j) = prefix[j+1] - prefix[i]. Building takes O(n) once; every question after that is O(1).' },
+  'two-pointers': { what: 'Why two pointers on a SORTED list can find a pair without trying every pair.', watch: ['left starts at the smallest number, right at the biggest.', 'Too small → left moves up. Too big → right moves down.'], notice: 'Each step rules out one number forever, so it is O(n). It only works because the list is sorted.' },
+  'window-fixed': { what: 'How a window of k items slides along without adding everything up again.', watch: ['The blue dashed box is the window.', 'Green = the number coming in, red = the number leaving.'], notice: 'Add the new one, subtract the old one: one step per move, O(n).' },
+  'window-variable': { what: 'How a window GROWS on the right and SHRINKS on the left to keep a rule true (no repeated letter).', watch: ['right moves every step. left moves only when a letter repeats.', 'The "seen" set always holds exactly the letters inside the window.'], notice: 'Each letter enters once and leaves once, so it is O(n) even with the inner while loop.' },
+  'stack-brackets': { what: 'Why a stack (last in, first out) is the natural tool for matching brackets.', watch: ['Opening brackets are pushed on top of the pile.', 'A closing bracket must match the TOP plate, or the text is invalid.'], notice: 'The most recently opened bracket must close first. Also check the stack is empty at the end.' },
+  'mono-stack': { what: 'How a stack of "still waiting" days finds the next warmer day for every day at once.', watch: ['The stack holds indexes whose temperatures only go DOWN from bottom to top.', 'A warmer day pops every cooler day it beats and fills in their answers.'], notice: 'Store INDEXES, not temperatures, when you need a distance. Each day is pushed and popped once: O(n).' },
+  'queue-bfs-order': { what: 'How a queue works: first in, first out, like a line at a shop.', watch: ['New people join at the BACK.', 'popleft serves whoever is at the FRONT.'], notice: 'Use collections.deque: both ends are O(1). list.pop(0) is O(n). BFS is built on this.' },
+  'recursion-fib': { what: 'What really happens when a function calls itself: a tree of calls and a call stack.', watch: ['The call stack grows when a call starts and shrinks when it returns.', 'Each node turns green and shows its value when it returns to its parent.'], notice: 'Look for fib(2) and fib(1) appearing many times: the same work repeated. That waste is why DP stores answers.' },
+  'bubble-sort': { what: 'What "sorting" means step by step: comparing neighbours and swapping them.', watch: ['Two red bars = wrong order, so they swap places.', 'Blue bars at the end are already in their final place.'], notice: 'Two nested loops = O(n²). Fine to understand sorting; in Python use sorted(), which is O(n log n).' },
+  'binary-search': { what: 'How halving the search area finds an item in very few steps.', watch: ['The blue box is the part that can still hold the answer.', 'mid is checked; then half of the box is thrown away.'], notice: 'A million items need only about 20 steps: O(log n). Needs sorted data (or a yes/no answer that flips once).' },
+  'reverse-list': { what: 'How to reverse a linked list by flipping one arrow at a time.', watch: ['Three pointers: prev, cur, nxt.', 'Green curved arrows are the ones already flipped.'], notice: 'Always save nxt BEFORE changing cur.next, or the rest of the list is lost.' },
+  'fast-slow': { what: 'How two pointers moving at different speeds find the middle of a list.', watch: ['slow moves 1 node, fast moves 2 nodes each step.'], notice: 'When fast reaches the end, slow is halfway. In a loop, fast catches slow: that is how cycles are found.' },
+  'tree-traversal': { what: 'The four ways to visit every node of a tree: preorder, inorder, postorder (DFS) and BFS.', watch: ['Switch the mode buttons and compare the "visited" order.', 'In DFS the yellow node is where we are; blue nodes are already visited.'], notice: 'Pre = visit before children, in = between, post = after. Inorder of a BST is sorted. BFS goes level by level with a queue.' },
+  'bst-search': { what: 'How a binary search tree keeps smaller values left and bigger values right, so search is like binary search.', watch: ['Each insert walks left or right until it finds an empty spot.', 'The search compares and goes left or right at every node.'], notice: 'A balanced BST needs O(log n) steps. Inserting already-sorted numbers makes a long thin tree, which is slow (O(n)).' },
+  'heap': { what: 'How a heap keeps the smallest item on top, and how it is really just a list.', watch: ['The tree and the list below show the SAME data.', 'Push bubbles a new item UP; pop moves the last item to the top and bubbles it DOWN.'], notice: 'Push and pop are O(log n), peeking the smallest is O(1). Use it for "top k" and "smallest so far" problems.' },
+  'subsets': { what: 'How backtracking builds every subset by choosing TAKE or SKIP for each item.', watch: ['Each level of the tree decides one item.', 'Green leaves are finished subsets that get saved.'], notice: 'n items give 2^n leaves, so backtracking is O(2^n). The pattern is always: choose, explore, un-choose.' },
+  'trie': { what: 'How a trie stores words so that words with the same beginning share one path.', watch: ['Yellow nodes show the path for the current word.', 'A ✓ marks where a complete word ends.'], notice: 'Looking up a word or prefix costs O(length of the word), no matter how many words are stored. That is autocomplete.' },
+  'grid-bfs': { what: 'How BFS floods a whole island in a grid, and how counting new floods counts islands.', watch: ['Each island gets its own colour as it is flooded.', 'The queue shows cells waiting to be explored.'], notice: 'Mark a cell as seen when you ADD it to the queue, not when you pop it, or cells get added twice.' },
+  'topo-sort': { what: 'How to order tasks so every task comes after its prerequisites (Kahn\'s algorithm).', watch: ['The number next to each letter = prerequisites still left.', 'Only nodes with 0 left can enter the queue.'], notice: 'If some nodes never reach 0, there is a cycle and no valid order exists. That is how "Course Schedule" is solved.' },
+  'union-find': { what: 'How union-find keeps track of groups and answers "are these two connected?" fast.', watch: ['Each group is a little tree; its root is the "boss".', 'Union makes one boss report to the other.'], notice: 'If two items already share a boss, connecting them makes a cycle (a redundant edge).' },
+  'dijkstra': { what: 'How Dijkstra finds the cheapest path by always taking the cheapest unfinished place next.', watch: ['The heap list shows places waiting, cheapest first.', 'A node turns final (blue) when it is popped; green roads gave a cheaper cost.'], notice: 'Once popped, a node\'s cost never changes. Dijkstra needs costs that are never negative.' },
+  'dp-stairs': { what: 'How dynamic programming reuses answers to small problems to solve a bigger one.', watch: ['Each new cell is the sum of the two cells before it (yellow).'], notice: 'Compare with the fib call tree: same maths, but each answer is computed once. O(n) instead of O(2^n).' },
+  'dp-lcs': { what: 'How a 2D DP table compares two words letter by letter.', watch: ['Matching letters take the DIAGONAL cell + 1.', 'Different letters take the bigger of the cell ABOVE and the cell to the LEFT.'], notice: 'The answer sits in the bottom-right cell. Most string DP problems fill a table exactly like this.' },
+  'merge-intervals': { what: 'How sorting intervals by start time makes overlaps easy to merge.', watch: ['Red = this interval overlaps the last merged block, so the block stretches.', 'Yellow = no overlap, a new block starts.'], notice: 'Sort first, then one pass: O(n log n). Overlap test: next start ≤ current end.' },
+  'xor-bits': { what: 'How XOR makes pairs cancel out, leaving the one number that appears once.', watch: ['The binary row of x changes as each number is XORed in.'], notice: 'a ^ a = 0 and a ^ 0 = a, in any order. O(n) time and O(1) space, no dict needed.' },
+  'big-o': { what: 'How fast different kinds of solutions grow when the input grows.', watch: ['Each bar is the number of steps for one Big O class.'], notice: 'O(n²) explodes while O(n log n) stays small. Check the constraints to see which one you are allowed.' },
+  digits: { what: 'How to take a number apart digit by digit using only % and //.', watch: ['% 10 picks the last digit (yellow).', '// 10 removes it, and rev grows by adding the digit to its end.'], notice: 'This trick appears inside palindrome numbers, digit sums and reversing integers. Steps = number of digits.' },
+  anagram: { what: 'How counting letters with a dict tells you if two words use exactly the same letters.', watch: ['Word 1 adds +1 for each letter on the sticky note.', 'Word 2 takes away 1; if any count goes below 0, they are not anagrams.'], notice: 'Order doesn\'t matter, so we count instead of comparing positions. O(n) time.' },
+  'spiral-matrix': { what: 'How to walk a grid in a spiral by moving four "walls" inwards.', watch: ['The yellow cell is where we are; coloured cells are already taken.', 'The walls note shows top, bottom, left, right shrinking.'], notice: 'After each side, move that wall in by one. Stop when the walls cross. Same idea for Rotate Image and other grid walks.' },
+  'max-path-sum': { what: 'How a tree function can RETURN one value and RECORD a different one at the same time.', watch: ['↑ number = what the node returns to its parent (one side only).', 'best on the sticky note = a path that bends through a node (both sides).'], notice: 'Negative branches are dropped (treated as 0). Return one side up; record both sides in best.' },
+  'segment-tree': { what: 'How a segment tree stores range sums so you can ask "sum from i to j" fast even when values change.', watch: ['The tree is built bottom-up: every parent = left child + right child.', 'In the query, green nodes are used whole and red nodes are skipped.'], notice: 'Query and update are both O(log n). Use it when values change between questions; otherwise a prefix sum is enough.' },
+  'kmp-lps': { what: 'How KMP builds its "lps" table, the trick that lets it never go backwards in the text.', watch: ['len = how much of the pattern\'s start matches so far (the blue box).', 'On a mismatch, len falls back to lps[len - 1] instead of 0.'], notice: 'This table makes searching O(n + m). Build it by hand once and KMP stops feeling like magic.' },
+  bridges: { what: 'How one DFS finds the roads (edges) whose removal would cut the network in two.', watch: ['Each node shows (disc/low): when we reached it, and the earliest node it can climb back to.', 'Red edges are bridges; dashed edges are back edges inside a loop.'], notice: 'Edge u-v is a bridge when low[v] > disc[u]: nothing under v can reach back around it.' },
+  'tree-dp': { what: 'How DP works on a tree: each node returns a small pair of answers to its parent.', watch: ['Each node shows (rob, skip) once its children are done.', 'rob uses the children\'s skip values; skip uses each child\'s best.'], notice: 'Children are solved before parents (post-order). Same "state per node" idea as bitmask DP.' },
+};
+
 // Which visualizers belong to which topic (first ones are shown first).
 export function vizForTopic(n) { return Object.values(VIZ).filter((v) => v.topics.includes(Number(n))); }
 
@@ -627,6 +838,7 @@ export function mountViz(root, id) {
         ${V.input != null ? `<form class="viz-input" autocomplete="off"><label>${esc(V.inputLabel || 'Input')} ${V.multiline ? `<textarea rows="4" name="v" spellcheck="false">${esc(V.input)}</textarea>` : `<input name="v" value="${esc(V.input)}" spellcheck="false">`}</label><button class="mini" type="submit">Use this</button></form>` : ''}
         ${V.modes ? `<div class="viz-modes" role="group" aria-label="Mode">${V.modes.map((m) => `<button type="button" class="mini ${m === mode ? 'on' : ''}" data-mode="${m}">${m}</button>`).join('')}</div>` : ''}
       </div>
+      ${INTROS[id] ? `<div class="viz-intro"><p class="vi-title">📝 Before you press Play</p><p><b>What this shows:</b> ${esc(INTROS[id].what)}</p><p><b>What to watch:</b></p><ul>${INTROS[id].watch.map((w) => `<li>${esc(w)}</li>`).join('')}</ul><p><b>What to notice:</b> ${esc(INTROS[id].notice)}</p></div>` : ''}
       <p class="viz-err" role="alert"></p>
       <div class="viz-body">
         <div class="viz-stage" aria-live="polite"></div>

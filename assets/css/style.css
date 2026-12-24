@@ -443,3 +443,25 @@ svg.vtree, svg.vlist, svg.vint { max-width: 100%; height: auto; color: var(--ink
 .iv-steps { font-size: .98rem; } .iv-steps label { cursor: pointer; }
 .iv-msg { font-weight: 600; }
 .viz-pick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+
+/* "Before you press Play" note */
+.viz-intro { background: var(--yellow); border-radius: 3px; padding: 10px 16px; margin: 10px 0 4px; box-shadow: 3px 4px 0 rgba(0,0,0,.07); font-size: .98rem; position: relative; }
+.viz-intro::before { content: ''; position: absolute; top: -8px; left: 30px; width: 60px; height: 16px; background: rgba(255,255,255,.65); transform: rotate(-3deg); }
+.viz-intro p { margin: .25rem 0; } .viz-intro ul { margin: .2rem 0 .3rem; padding-left: 1.3rem; }
+.vi-title { font-family: var(--pen); font-size: 1.45rem; font-weight: 700; }
+
+/* ---------- round 3: more videos and the Python roadmap ---------- */
+.more-videos { margin-top: 1.2rem; padding-top: .6rem; border-top: 2px dashed rgba(0,0,0,.12); }
+.more-videos h3 { margin: .2rem 0 .6rem; }
+.py-first { margin: 1rem 0 1.4rem; }
+.py-first h2 { margin-top: 0; }
+.py-points li { margin: .35rem 0; }
+.py-task { margin: .6rem 0; }
+.py-task .py-expect { background: rgba(255,255,255,.7); padding: .5rem .7rem; border-radius: 6px; margin: .2rem 0 0; white-space: pre-wrap; font-family: ui-monospace, Menlo, Consolas, monospace; }
+.py-check-row { display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; margin: .7rem 0; }
+.py-result { font-weight: 700; }
+.py-result.ok { color: var(--ok); }
+.py-result.bad { color: var(--bad); }
+.py-result.warn { color: #a33b00; }
+.py-answer { margin: .5rem 0 1rem; }
+.py-answer pre { background: #1e1e1e; color: #f1f1f1; padding: .7rem; border-radius: 8px; overflow-x: auto; }
