@@ -6,9 +6,11 @@ import * as S from './store.js';
 import { mountEditor } from './editor.js';
 import { VIZ, vizForTopic, mountViz } from './viz.js';
 import * as X from './extras.js';
+import * as PY from './python.js';
 
 const app = document.getElementById('app');
 let D = null; // all content from data/dsa.json
+let EXTRA = {}; // more videos per topic from other channels (data/extra-videos.json)
 const topicBy = (n) => D.topics.find((t) => t.n === Number(n));
 const stageBy = (n) => D.stages.find((s) => s.n === Number(n));
 const prob = (n) => D.problems[n];
@@ -149,6 +151,15 @@ function resolveVideos(text, topic) {
   return { vids, links };
 }
 
+// Other channels explaining the same topic, so you can try another
+// teacher when one explanation doesn't click.
+function moreVideos(n, heading = true) {
+  const list = (EXTRA[n] || []).filter((v) => v && (v.id || v.list));
+  if (!list.length) return '';
+  return `<div class="more-videos">${heading ? `<h3>🎥 Didn't click? Try another teacher <span class="muted small">${list.length} more videos from other channels</span></h3>` : ''}
+    <div class="videos">${list.map((v) => videoBox({ id: v.id || null, list: v.list || null, title: v.title })).join('')}</div></div>`;
+}
+
 // ---------------- problem rows ----------------
 function problemRow(n, { topic = null, list = '', extra = '' } = {}) {
   const p = prob(n); if (!p) return '';
@@ -176,7 +187,7 @@ const problemList = (nums, opts) => (nums && nums.length ? `<ul class="plist">${
 function shell(html, active) {
   const u = S.getUser(); const sync = S.getSync();
   const dot = u ? (sync.status === 'synced' ? 'ok' : sync.status === 'syncing' ? 'busy' : 'warn') : 'off';
-  const nav = [['#/', 'Today'], ['#/roadmap', 'Roadmap'], ['#/problems', 'Problems'], ['#/visualize', 'See it'], ['#/guides', 'Guides'], ['#/practice', 'Practice'], ['#/journal', 'Journal'], ['#/report', 'Report']];
+  const nav = [['#/', 'Today'], ['#/python', 'Python'], ['#/roadmap', 'Roadmap'], ['#/problems', 'Problems'], ['#/visualize', 'See it'], ['#/guides', 'Guides'], ['#/practice', 'Practice'], ['#/journal', 'Journal'], ['#/report', 'Report']];
   document.getElementById('nav').innerHTML = nav.map(([h, l]) => `<a href="${h}" class="${active === h ? 'on' : ''}">${l}</a>`).join('') +
     `<a href="#/account" class="acct ${active === '#/account' ? 'on' : ''}" title="${u ? esc(u.email) + ' · ' + sync.status : 'Not signed in: progress is saved in this browser'}"><span class="dot ${dot}"></span>${u ? 'Account' : 'Sign in'}</a>`;
   app.innerHTML = html;
@@ -253,7 +264,19 @@ function pageRoadmap() {
     </section>`).join('');
   shell(`<h1 class="page-title">Roadmap <span class="muted">16 stages · 48 topics · in order</span></h1>
     <p class="lead">${inline('The one rule: never skip a topic. If you get stuck, park it on your stuck list and keep going inside the same topic. See How to not quit.')}</p>
+    ${pythonFirstNote()}
     ${html}`, '#/roadmap');
+}
+
+// "Python comes first" box for the Roadmap and topic 1.
+function pythonFirstNote() {
+  const d = PY.pyDoneCount(); const total = PY.PY_LESSONS.length;
+  const basics = PY.PY_LESSONS.filter((l) => l.n <= 9).every((l) => PY.pyDone(l.n));
+  const next = PY.PY_LESSONS.find((l) => !PY.pyDone(l.n));
+  return `<div class="sticky-note green py-first"><h2>🐍 Start here: Python comes first</h2>
+    <p>${basics ? 'You have done the Python basics (lessons 1 to 9). Keep going with the DSA topics below, and do the rest of the Python lessons when they come up.' : 'New to Python? Do <b>Python lessons 1 to 9</b> before DSA topic 1. They teach exactly the Python you need for DSA, with small exercises you can run right here.'}</p>
+    <p><b>${d} of ${total} Python lessons done.</b> ${next ? `<a class="btn small" href="#/python/${next.n}">${d ? 'Continue' : 'Start'}: P${next.n}. ${esc(next.title)} →</a>` : ''} <a href="#/python">See the Python roadmap</a></p>
+    ${bar(d, total, 'Python lessons done')}</div>`;
 }
 
 function pageStage(n) {
@@ -319,8 +342,10 @@ function pageTopic(n, sub) {
       <div id="viz-here"></div><p class="muted small">Change the input to test your own examples. Keyboard: ← → to step, Space to play. All animations: <a href="#/visualize">See it move</a>.</p></section>` : ''}
 
     <section class="tsec" id="sec-learn"><h2>Learn</h2>
+      ${t.n === 1 ? pythonFirstNote() : ''}
       <p>${inline(f.learnFrom)}</p>
       <div class="videos">${vids.map(videoBox).join('')}</div>
+      ${moreVideos(t.n)}
       ${links.length ? `<p class="links">Websites: ${links.map((l) => `<a href="${l.url}" target="_blank" rel="noopener noreferrer">${esc(l.name)} ↗</a>`).join(' · ')}</p>` : ''}
       <details class="own-video"><summary>Add your own video for this topic</summary>
         <form data-form="own-video" data-topic="${t.n}" class="inline-form"><input type="url" name="url" placeholder="Paste a YouTube link" value="${esc(S.getState().prefs?.videos?.[t.n] || '')}" aria-label="YouTube link"><button class="btn small" type="submit">Save</button></form>
@@ -572,7 +597,7 @@ function pageReport() {
         <p>Core extras: <b>${c.coreDone}</b> / ${c.core} · Optional: <b>${c.optDone}</b> / ${c.opt}</p></section>
       <section class="card paper"><h2>By stage</h2>${D.stages.map((s) => { const nums = s.topics.flatMap((n) => { const t = topicBy(n); return [...(t.lists.main || []), ...(t.lists.later || []), ...(t.lists.core || [])]; }); const d = nums.filter((n) => status(n) !== 'todo').length; return `<p class="small"><a href="#/stage/${s.n}">${s.n}. ${esc(s.title)}</a> <span class="muted">${d}/${nums.length}</span></p>${bar(d, nums.length, s.title)}`; }).join('')}</section>
     </div>
-    <section class="card paper"><h2>Recent activity</h2>${recent.length ? `<ul class="recent">${recent.map((a) => `<li><span class="muted">${new Date(a.at).toLocaleString()}</span> ${verb[a.action] || a.action} ${a.problem_num ? `<a href="#/problem/${a.problem_num}">${esc(prob(a.problem_num)?.name || a.problem_num)}</a>` : `<a href="#/topic/${a.topic_num}">topic ${a.topic_num}</a>`}</li>`).join('')}</ul>` : '<p class="muted">Solve your first problem and it shows up here.</p>'}</section>
+    <section class="card paper"><h2>Recent activity</h2>${recent.length ? `<ul class="recent">${recent.map((a) => `<li><span class="muted">${new Date(a.at).toLocaleString()}</span> ${verb[a.action] || a.action} ${a.problem_num ? `<a href="#/problem/${a.problem_num}">${esc(prob(a.problem_num)?.name || a.problem_num)}</a>` : (a.topic_num > PY.PY_BASE ? `<a href="#/python/${a.topic_num - PY.PY_BASE}">Python lesson ${a.topic_num - PY.PY_BASE}</a>` : `<a href="#/topic/${a.topic_num}">topic ${a.topic_num}</a>`)}</li>`).join('')}</ul>` : '<p class="muted">Solve your first problem and it shows up here.</p>'}</section>
     <section class="card paper"><h2>Backup</h2><p class="small">Download everything as a file, or load a file back in. ${S.getUser() ? 'Your progress is also saved in your account.' : 'Without an account your progress lives only in this browser, so a backup is a good idea.'}</p>
       <button class="btn" data-act="export">Download backup</button> <label class="btn ghost">Load backup<input type="file" accept="application/json,.json" data-act="import" hidden></label></section>`, '#/report');
 }
@@ -652,6 +677,7 @@ function route(force = false) {
     case 'guides': return pageGuides();
     case 'guide': return pageGuide(p1, p2 && p2.replace(/^h-/, ''));
     case 'practice': return pagePractice();
+    case 'python': return p1 ? PY.pagePythonLesson(p1, { shell, toast, videoBox, notFound }) : PY.pagePythonList({ shell });
     case 'visualize': return pageVisualize(p1);
     case 'recall': return X.pageRecall((h, a) => shell(h, a));
     case 'quiz': return X.pageQuiz((h, a) => shell(h, a));
@@ -664,6 +690,7 @@ function route(force = false) {
 const rerender = () => {
   // keep scroll position and don't rebuild pages with editors (would lose typing)
   if (/^#\/(problem|practice|recall|quiz|visualize)\//.test(location.hash + '/')) return;
+  if (/^#\/python\/\d/.test(location.hash)) return; // lesson pages have an editor
   const y = window.scrollY; const active = document.activeElement?.dataset?.act;
   if (['topic-notes', 'trick', 'pnotes'].includes(active)) return;
   route(true); window.scrollTo(0, y);
@@ -720,6 +747,12 @@ app.addEventListener('change', (e) => {
     if (el.checked) { S.logActivity('topic_done', { topic_num: n }); toast(`Topic ${n} done! On to the next one 🎉`); }
     rerender();
   }
+  if (el.dataset.act === 'py-done') {
+    const n = Number(el.dataset.lesson);
+    S.updateTopic(PY.PY_BASE + n, { done: el.checked, done_at: el.checked ? new Date().toISOString() : null });
+    if (el.checked) { S.logActivity('topic_done', { topic_num: PY.PY_BASE + n }); toast(`Python lesson ${n} done! 🐍`); }
+    const lab = el.nextElementSibling; if (lab) lab.textContent = el.checked ? 'Lesson done ✓' : 'Mark lesson as done';
+  }
   if (el.dataset.act === 'import' && el.files[0]) {
     el.files[0].text().then((txt) => { S.importJSON(txt); toast('Backup loaded'); route(true); }).catch((err) => toast(err.message));
   }
@@ -769,6 +802,7 @@ async function start() {
     app.innerHTML = '<p class="note red">Could not load the lessons (data/dsa.json). If you opened the file directly, run a small local server instead: see the README.</p>';
     return;
   }
+  try { const r2 = await fetch('data/extra-videos.json', { cache: 'no-cache' }); EXTRA = (await r2.json()).topics || {}; } catch { EXTRA = {}; }
   setData(D);
   X.initExtras(D, { currentTopic, topicProgress, problemRow, toast, rerouteSoon: () => route(true) });
   window.addEventListener('hashchange', () => route());

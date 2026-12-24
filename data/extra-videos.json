@@ -1,0 +1,601 @@
+{
+ "_note": "Extra videos per DSA topic, from channels other than NeetCode. Found by YouTube search and matched by title. Shown under Learn on each topic page.",
+ "topics": {
+  "1": [
+   {
+    "id": "pkYVOmU3MgA",
+    "title": "Data Structures and Algorithms in Python: Full Course for Beginners"
+   },
+   {
+    "id": "sRLuocdQfEw",
+    "title": "Useful interview data structures: heapq (anthony explains)"
+   },
+   {
+    "id": "0K_eZGS5NsU",
+    "title": "Python for Coding Interviews: Everything you need to Know"
+   }
+  ],
+  "2": [
+   {
+    "id": "h7AIAexf2-Y",
+    "title": "Big O Notation Explained Visually (Time Complexity for Beginners)"
+   },
+   {
+    "id": "lhu22uhPkvA",
+    "title": "Big O Notation Explained (with Animations)"
+   },
+   {
+    "id": "vgSKOMsjLbc",
+    "title": "Time Complexity and Big O Notation (with notes)"
+   }
+  ],
+  "3": [
+   {
+    "id": "ghCufDWR30I",
+    "title": "Sieve of Eratosthenes Tutorial: Find Prime Numbers Efficiently"
+   },
+   {
+    "id": "-1dCDmUgBKk",
+    "title": "Basic Math: Sieve of Eratosthenes"
+   }
+  ],
+  "4": [
+   {
+    "id": "gDqQf4Ekr2A",
+    "title": "Arrays: Data Structures & Algorithms Tutorials in Python #3"
+   },
+   {
+    "id": "VVZTVHuVSqw",
+    "title": "Deep Dive into the Array Data Structure"
+   }
+  ],
+  "5": [
+   {
+    "id": "gFh3kr-J0JI",
+    "title": "Solving Anagram Problems"
+   },
+   {
+    "id": "0PMvLM-Axis",
+    "title": "Solving LeetCode 125. Valid Palindrome"
+   }
+  ],
+  "6": [
+   {
+    "id": "ea8BRGxGmlA",
+    "title": "Hash Table: Data Structures & Algorithms Tutorials in Python #5"
+   },
+   {
+    "id": "FsfRsGFHuv4",
+    "title": "Learn Hash Tables in 13 minutes"
+   },
+   {
+    "id": "KyUTuwz_b7Q",
+    "title": "Hash Tables and Hash Functions"
+   }
+  ],
+  "7": [
+   {
+    "id": "xbYr9JOC2Lk",
+    "title": "Prefix Sum Array and Range Sum Queries"
+   },
+   {
+    "id": "fVtxLdXWqTI",
+    "title": "Subarray Sum Equals K: Prefix Sums + Hash Map, and Why {0: 1}"
+   },
+   {
+    "id": "WibxoqMSMCw",
+    "title": "2D Prefix Sum and Submatrix Sum Queries"
+   }
+  ],
+  "8": [
+   {
+    "id": "I5qVIf3uNlI",
+    "title": "Spiral Order Matrix (Traversal)"
+   },
+   {
+    "id": "zeJqjYcuHHE",
+    "title": "Spiral Matrix Traversal: LeetCode Interview Coding Problem"
+   }
+  ],
+  "9": [
+   {
+    "id": "On03HWe2tZM",
+    "title": "Visual introduction Two Pointer Algorithm"
+   },
+   {
+    "id": "xZ4AfXHQ1VQ",
+    "title": "Two Pointers Technique"
+   }
+  ],
+  "10": [
+   {
+    "id": "cxQRdG9NiMM",
+    "title": "Sliding Window Explained: Fixed vs Variable Size"
+   },
+   {
+    "id": "g1lBVzWCewc",
+    "title": "Fixed Size Sliding Window Technique"
+   }
+  ],
+  "11": [
+   {
+    "id": "cxQRdG9NiMM",
+    "title": "Sliding Window Explained: Fixed vs Variable Size"
+   },
+   {
+    "list": "PL_z_8CaSLPWeM8BDJmIYDaoQ5zuwyxnfj",
+    "title": "Sliding Window Algorithm (playlist)"
+   },
+   {
+    "id": "jM2dhDPYMQM",
+    "title": "Sliding Window Technique + 4 Questions"
+   }
+  ],
+  "12": [
+   {
+    "id": "5m_5r3pCXa0",
+    "title": "Stack Data Structure Explained"
+   },
+   {
+    "id": "9fvEy9sr0gE",
+    "title": "Stack in Python Explained"
+   }
+  ],
+  "13": [
+   {
+    "id": "PyAH9-SgTCI",
+    "title": "Queues Explained: Enqueue, Dequeue & Real-Life Examples"
+   },
+   {
+    "id": "4VBMlBDZqM0",
+    "title": "Double-Ended Queues Explained"
+   }
+  ],
+  "14": [
+   {
+    "id": "YKggz_BceVk",
+    "title": "Next Greater Element: Monotonic Stack Algorithm Tutorial"
+   },
+   {
+    "id": "Jd1hBd1m0vo",
+    "title": "Monotonic Stack (Increasing & Decreasing Explained)"
+   },
+   {
+    "id": "e7XQLtOQM3I",
+    "title": "L5. Next Greater Element"
+   }
+  ],
+  "15": [
+   {
+    "id": "CfvjW3O-P4E",
+    "title": "Recursion, Visually (It's Just a Stack)"
+   },
+   {
+    "id": "tIXbC-_n6tA",
+    "title": "Recursion: The fundamentals"
+   },
+   {
+    "id": "oFAlof7v_a8",
+    "title": "How Recursion Works Internally"
+   }
+  ],
+  "16": [
+   {
+    "id": "kDAG6G0VDSc",
+    "title": "Merge Sort Explained Visually"
+   },
+   {
+    "id": "sULZKjc_XRg",
+    "title": "Quick Sort Algorithm Explained Visually"
+   },
+   {
+    "id": "ho05egqcPl4",
+    "title": "Merge Sort Algorithm: A Step-by-Step Visualization"
+   }
+  ],
+  "17": [
+   {
+    "id": "KsoUiNv1SZA",
+    "title": "What is Binary Search?"
+   },
+   {
+    "id": "GnZ9ppr_zaI",
+    "title": "Binary Search: Data Structures & Algorithms Tutorial Python #13"
+   },
+   {
+    "id": "MFhxShGxHWc",
+    "title": "Binary Search Algorithm in 100 Seconds"
+   }
+  ],
+  "18": [
+   {
+    "id": "MhTB8EM1dJ4",
+    "title": "Binary Search on Answer Explained from Scratch"
+   },
+   {
+    "list": "PL_z_8CaSLPWeYfhtuKHj-9MpYb6XQJ_f2",
+    "title": "Binary Search (playlist)"
+   }
+  ],
+  "19": [
+   {
+    "id": "lrXpTVEAXCM",
+    "title": "Linked List Data Structure explained with animations"
+   },
+   {
+    "id": "y6uCk_Kwe74",
+    "title": "How to Reverse a LinkedList in Java"
+   }
+  ],
+  "20": [
+   {
+    "id": "3U0sqkemi-o",
+    "title": "Fast & Slow Pointer Explained"
+   },
+   {
+    "id": "-FV65GsSfEk",
+    "title": "Fast & Slow Pointers: Finding the Middle of a Linked List"
+   },
+   {
+    "id": "HNY_RLNgifk",
+    "title": "Linked List Cycle II (Fast and Slow Pointers Coding Pattern)"
+   }
+  ],
+  "21": [
+   {
+    "id": "OXy4pLq_XZs",
+    "title": "Example Binary Tree Traversals: Preorder, Inorder, Postorder & Level Order"
+   },
+   {
+    "id": "-b2lciNd2L4",
+    "title": "5.5 Binary Tree Traversals (Inorder, Preorder and Postorder)"
+   },
+   {
+    "id": "WLvU5EQVZqY",
+    "title": "Simplest Binary Tree Traversal trick for preorder inorder postorder"
+   }
+  ],
+  "22": [
+   {
+    "id": "WszrfSwMz58",
+    "title": "L17. Maximum Path Sum in Binary Tree"
+   },
+   {
+    "id": "6jfKWLGWU34",
+    "title": "Binary Tree Traversal (In order, Pre order, Post order, and level order traversal)"
+   }
+  ],
+  "23": [
+   {
+    "id": "RC5VdTvAdVI",
+    "title": "Binary Search Tree Explained in 5 Minutes"
+   },
+   {
+    "id": "mtvbVLK5xDQ",
+    "title": "Binary Search Trees (BST) Explained in Animated Demo"
+   },
+   {
+    "id": "mz5JzAHVtmA",
+    "title": "Binary Search Trees: Introduction, search, insertion, deletion and traversal"
+   }
+  ],
+  "24": [
+   {
+    "id": "WszrfSwMz58",
+    "title": "L17. Maximum Path Sum in Binary Tree"
+   },
+   {
+    "id": "3FN-pAGVRK0",
+    "title": "Leetcode 297: Serialize and Deserialize a Binary Tree"
+   },
+   {
+    "id": "Qtf8ieq3zco",
+    "title": "Serialize and Deserialize a Binary Tree"
+   }
+  ],
+  "25": [
+   {
+    "id": "XycnarZEBvQ",
+    "title": "Heaps Visually Explained (Priority Queues)"
+   },
+   {
+    "id": "E2v9hBgG6gE",
+    "title": "Heaps & Priority Queues: Heapify, Heap Sort, Heapq Library (DSA in Python Lecture 9)"
+   },
+   {
+    "id": "pSElyznVB0Q",
+    "title": "Heap Data Structure and Priority Queue Explained"
+   }
+  ],
+  "26": [
+   {
+    "id": "6dDWBamCLyk",
+    "title": "Find Median from Data Stream: Two Heap Pattern"
+   },
+   {
+    "id": "EIm2n8iPA4I",
+    "title": "Find Median from Data Stream"
+   }
+  ],
+  "27": [
+   {
+    "id": "2WvvfHmwXG0",
+    "title": "Generate All Subsets (Power Set): Recursive Backtracking Explained"
+   },
+   {
+    "id": "8FR2aoMOa24",
+    "title": "Generate Combinations: Recursive Backtracking Explained"
+   },
+   {
+    "id": "h6nfiZCF0r4",
+    "title": "Backtracking Template"
+   }
+  ],
+  "28": [
+   {
+    "id": "h6nfiZCF0r4",
+    "title": "Backtracking Template"
+   },
+   {
+    "id": "fET1cdDcC-w",
+    "title": "Backtracking Algorithms: PythonTutor Walkthrough of Permutations"
+   }
+  ],
+  "29": [
+   {
+    "id": "v39yngMYf9s",
+    "title": "Trie Data Structure Explained: Prefix Trees for Beginners"
+   },
+   {
+    "id": "Prnpv7eAAXQ",
+    "title": "Trie: The data structure behind autocomplete (Prefix tree)"
+   },
+   {
+    "id": "ZgZXW_V-2lo",
+    "title": "Trie, Trie Again: A String Search Data Structure"
+   }
+  ],
+  "30": [
+   {
+    "id": "uXWReXfeK48",
+    "title": "Graph Algorithms, Visualized (BFS and DFS)"
+   },
+   {
+    "id": "5WnfXh0YQcQ",
+    "title": "Graph Traversal techniques: Breadth First (BFS) vs Depth First (DFS)"
+   },
+   {
+    "id": "P9cjg-JsKgA",
+    "title": "Graph Traversals: BFS and DFS Explained for Beginners"
+   }
+  ],
+  "31": [
+   {
+    "id": "98sQNjDo4kw",
+    "title": "Rotting Oranges: Multi-Source BFS Pattern Explained"
+   },
+   {
+    "id": "pALzb0m1jBc",
+    "title": "Multisource BFS"
+   }
+  ],
+  "32": [
+   {
+    "id": "73sneFXuTEg",
+    "title": "G-22. Kahn's Algorithm"
+   },
+   {
+    "id": "ZW3tb6sY5PI",
+    "title": "Topological Sorting Explained: Kahn's Algorithm & DFS"
+   },
+   {
+    "id": "GLsD-FvOsnI",
+    "title": "Detect Cycle in Directed Graph"
+   }
+  ],
+  "33": [
+   {
+    "id": "kaBX2s3pYO4",
+    "title": "Disjoint set UNION by RANK and Path Compression"
+   },
+   {
+    "id": "fS_QRPm03EU",
+    "title": "Disjoint Set Union DSU Explained"
+   },
+   {
+    "id": "ID00PMy0-vE",
+    "title": "Disjoint Sets using union by rank and path compression"
+   }
+  ],
+  "34": [
+   {
+    "id": "bZkzH5x0SKU",
+    "title": "Dijkstras Shortest Path Algorithm Explained"
+   },
+   {
+    "id": "EFg3u_E6eHU",
+    "title": "How Dijkstra's Algorithm Works"
+   },
+   {
+    "id": "_MTJEBK67hE",
+    "title": "Dijkstra algorithm clearly explained in 8 minutes"
+   }
+  ],
+  "35": [
+   {
+    "id": "5Zq_Is25vf8",
+    "title": "Prim's and Kruskal's Algorithms"
+   },
+   {
+    "id": "ZtZaR7EcI5Y",
+    "title": "6.5 Prim's Algorithm for Minimum Spanning Tree"
+   },
+   {
+    "id": "_KX8GDvRzBc",
+    "title": "L-4.9: Prim's Algorithm for Minimum Cost Spanning Tree"
+   }
+  ],
+  "36": [
+   {
+    "id": "4ftbV3kuFlc",
+    "title": "Dynamic Programming, Visualized (Memoization & Tabulation)"
+   },
+   {
+    "id": "o8Dt08b5k1Y",
+    "title": "Dynamic Programming Tutorial Part 1"
+   },
+   {
+    "id": "4KdfomRGDAE",
+    "title": "Understanding Dynamic Programming: Tabulation vs. Memoization"
+   }
+  ],
+  "37": [
+   {
+    "id": "4ftbV3kuFlc",
+    "title": "Dynamic Programming, Visualized (Memoization & Tabulation)"
+   },
+   {
+    "id": "NvVtXGFGMiU",
+    "title": "Dynamic Programming (Memoization and Tabulation): Explanation"
+   }
+  ],
+  "38": [
+   {
+    "id": "4ClOkX0SWW4",
+    "title": "Longest Common Subsequence Problem Visually Explained"
+   },
+   {
+    "id": "NPZn9jBrX8U",
+    "title": "Dp 25. Longest Common Subsequence"
+   },
+   {
+    "id": "z1tYqJKBx04",
+    "title": "Longest Common Subsequence (LCS): DP Explained Step by Step"
+   }
+  ],
+  "39": [
+   {
+    "id": "qxWu-SeAqe4",
+    "title": "0/1 Knapsack Problem Explained Visually"
+   },
+   {
+    "id": "nLmhmB6NzcM",
+    "title": "4.5 0/1 Knapsack: Two Methods (Dynamic Programming)"
+   },
+   {
+    "id": "IvFWG6WB6Mw",
+    "title": "Coin Change 1, Coin Change 2: Unbounded knapsack"
+   }
+  ],
+  "40": [
+   {
+    "id": "4ftbV3kuFlc",
+    "title": "Dynamic Programming, Visualized (Memoization & Tabulation)"
+   },
+   {
+    "id": "c3gP4YlQkdk",
+    "title": "0/1 Knapsack Problem Visually Explained"
+   }
+  ],
+  "41": [
+   {
+    "id": "nUShpavQae8",
+    "title": "Interval Scheduling (Greedy Algorithm)"
+   },
+   {
+    "id": "pN7RzOWIOn4",
+    "title": "Greedy algorithms: Picking largest set of non-overlapping intervals"
+   }
+  ],
+  "42": [
+   {
+    "id": "0XsdhZTXaJg",
+    "title": "Interval Scheduling and Interval Partitioning by Greedy Algorithms"
+   },
+   {
+    "id": "SmPxC8m0yIY",
+    "title": "Interval Scheduling Greedy Algorithm: Python"
+   }
+  ],
+  "43": [
+   {
+    "id": "aCKuY1Krf7g",
+    "title": "Bit Manipulation for Interviews"
+   },
+   {
+    "id": "NLKQEOgBAnw",
+    "title": "Algorithms: Bit Manipulation"
+   },
+   {
+    "id": "O9VELMn3jIY",
+    "title": "Bitwise Operators 3: The XOR Operation"
+   }
+  ],
+  "44": [
+   {
+    "id": "-3Lt-EwR_Hw",
+    "title": "What is Fast Exponentiation?"
+   },
+   {
+    "id": "3Bh7ztqBpmw",
+    "title": "The Fast Modular Exponentiation Algorithm in Python"
+   }
+  ],
+  "45": [
+   {
+    "id": "m4RAhwDnp1o",
+    "title": "Segment Tree vs Fenwick Tree: Range Queries & Updates Explained"
+   },
+   {
+    "id": "uSFzHCZ4E-8",
+    "title": "Fenwick Tree (Binary Index Tree): Quick Tutorial and Source Code Explanation"
+   },
+   {
+    "id": "t94tXcJ0NIw",
+    "title": "Segment Trees and Fenwick Trees"
+   }
+  ],
+  "46": [
+   {
+    "id": "JwV_mezTq_U",
+    "title": "KMP Algorithm Explained: LPS Array, String Matching in O(n + m)"
+   },
+   {
+    "id": "7HWJG77UNyg",
+    "title": "Knuth-Morris-Pratt Algorithm Explained Visually"
+   },
+   {
+    "id": "xWdAgFregt0",
+    "title": "KMP Pattern Matching Algorithm"
+   }
+  ],
+  "47": [
+   {
+    "id": "ZeDNSeilf-Y",
+    "title": "Tarjan's strongly connected components algorithm"
+   },
+   {
+    "id": "XWo_Q0YiNY4",
+    "title": "Kosaraju's Algorithm for Finding Strongly Connected Components"
+   },
+   {
+    "id": "_E4vl0T9wBU",
+    "title": "Tarjan's Algorithm Explained: Strongly Connected Components (SCC)"
+   }
+  ],
+  "48": [
+   {
+    "id": "NaQeSBRSl34",
+    "title": "Bit Mask DP and DP on Trees"
+   },
+   {
+    "id": "gPGOJ440Grw",
+    "title": "Dynamic Programming Part 6: Tree Problems Involving DP"
+   },
+   {
+    "id": "bjucBkxrMBs",
+    "title": "Dynamic Programming with Bitmasks"
+   }
+  ]
+ }
+}

@@ -139,3 +139,12 @@ No framework and no build step for the site itself: plain HTML, CSS and JavaScri
 - **Tired-day button and Sunday review** (Today page): one old Easy problem for the 10-minute minimum, and on Sundays two review problems from two stages back.
 
 The database for these is in [`supabase/migrations/003_recall_timer_study.sql`](supabase/migrations/003_recall_timer_study.sql). Until it has been run, these tools still work and save in your browser; only the new fields wait to reach the database.
+
+## New in round 3 (added 24 Dec 2026)
+
+- **🐍 Python roadmap (menu: "Python")**: 16 lessons in order, from your first `print` to LeetCode-style classes and the Big O of Python operations. Lessons 1 to 9 come before DSA topic 1; lessons 10 to 16 say when to do them. Each lesson has short notes, an example you can run, 2 or 3 small exercises that the site checks for you in the in-browser editor, a hidden "show one answer", and 3 videos from different channels. Finishing all exercises marks the lesson done. Lesson progress is saved like a DSA topic (topic numbers 61 to 76), so it syncs to your account with no database change. The Roadmap page and topic 1 now say "Python comes first".
+- **More animations**: 8 new ones for the topics that had none (digits and primes, anagram counting, spiral matrix, max path sum in a tree, segment tree, KMP prefix table, bridges in a graph, DP on trees). All 48 topics now have at least one, 36 in total.
+- **"Before you press Play" notes**: every animation now opens with a short note: what it shows, what to watch, and what to notice.
+- **More videos per topic**: every topic page has a "Didn't click? Try another teacher" box under Learn with 2 or 3 videos from channels other than NeetCode. The list lives in `data/extra-videos.json`; add or swap a video there by its YouTube id.
+
+New files: `assets/js/python.js` (the Python pages), `assets/js/python-lessons.js` (the lesson content, easy to edit), `data/extra-videos.json` (extra videos per topic).
